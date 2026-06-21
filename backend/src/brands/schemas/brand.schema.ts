@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
-export type CategoryDocument = Document & Category;
+export type BrandDocument = Document & Brand;
 
 @Schema({ timestamps: true })
-export class Category {
+export class Brand {
   _id: Types.ObjectId;
 
   @Prop({ required: true })
@@ -14,19 +14,16 @@ export class Category {
   slug: string;
 
   @Prop()
-  description?: string;
+  logo?: string;
 
   @Prop()
-  image?: string;
+  description?: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'Category', default: null })
-  parent?: Types.ObjectId | null;
-
-  @Prop({ default: 0 })
-  order: number;
+  @Prop({ default: false })
+  isFeatured: boolean;
 
   @Prop({ default: true })
   isActive: boolean;
 }
 
-export const CategorySchema = SchemaFactory.createForClass(Category);
+export const BrandSchema = SchemaFactory.createForClass(Brand);

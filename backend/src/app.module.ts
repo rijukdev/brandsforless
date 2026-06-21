@@ -5,10 +5,13 @@ import { AppController } from './app.controller';
 import configuration from './config/configuration';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
-import { CategoriesModule } from './categories/categories.module';
+import { SubClassesModule } from './sub-classes/sub-classes.module';
+import { ClassesModule } from './classes/classes.module';
 import { ProductsModule } from './products/products.module';
 import { CartModule } from './cart/cart.module';
 import { OrdersModule } from './orders/orders.module';
+import { BrandsModule } from './brands/brands.module';
+import { WishlistModule } from './wishlist/wishlist.module';
 
 @Module({
   imports: [
@@ -24,10 +27,13 @@ import { OrdersModule } from './orders/orders.module';
     }),
     AuthModule,
     UsersModule,
-    CategoriesModule,
+    SubClassesModule,
+    ClassesModule,
+    BrandsModule,
     ProductsModule,
     CartModule,
     OrdersModule,
+    WishlistModule,
   ],
   controllers: [AppController],
 })

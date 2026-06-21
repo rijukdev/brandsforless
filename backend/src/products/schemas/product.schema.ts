@@ -14,6 +14,20 @@ export class ProductSpecification {
 
 const ProductSpecificationSchema = SchemaFactory.createForClass(ProductSpecification);
 
+@Schema({ _id: false })
+export class ProductVariant {
+  @Prop({ required: true })
+  size: string;
+
+  @Prop({ required: true })
+  sku: string;
+
+  @Prop({ required: true, min: 0, default: 0 })
+  stock: number;
+}
+
+const ProductVariantSchema = SchemaFactory.createForClass(ProductVariant);
+
 @Schema({ timestamps: true })
 export class Product {
   _id: Types.ObjectId;
@@ -42,17 +56,20 @@ export class Product {
   @Prop({ index: true })
   colorFamily?: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'Category', required: true })
-  category: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'SubClass', required: true })
+  subClass: Types.ObjectId;
 
-  @Prop()
-  brand?: string;
+  @Prop({ type: Types.ObjectId, ref: 'Brand', index: true })
+  brand?: Types.ObjectId;
 
   @Prop({ type: [String], default: [] })
   images: string[];
 
   @Prop({ required: true, min: 0, default: 0 })
   stock: number;
+
+  @Prop({ type: [ProductVariantSchema], default: [] })
+  variants: ProductVariant[];
 
   @Prop({ default: true })
   isActive: boolean;
@@ -68,4 +85,4 @@ export class Product {
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
-ProductSchema.index({ name: 'text', description: 'text', brand: 'text' });
+ProductSchema.index({ name: 'text', description: 'text' });

@@ -18,6 +18,19 @@ export class ProductSpecificationDto {
   value: string;
 }
 
+export class ProductVariantDto {
+  @IsString()
+  size: string;
+
+  @IsString()
+  sku: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  stock: number;
+}
+
 export class CreateProductDto {
   @IsString()
   name: string;
@@ -52,10 +65,10 @@ export class CreateProductDto {
   colorFamily?: string;
 
   @IsMongoId()
-  category: string;
+  subClass: string;
 
   @IsOptional()
-  @IsString()
+  @IsMongoId()
   brand?: string;
 
   @IsOptional()
@@ -77,4 +90,10 @@ export class CreateProductDto {
   @ValidateNested({ each: true })
   @Type(() => ProductSpecificationDto)
   specifications?: ProductSpecificationDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProductVariantDto)
+  variants?: ProductVariantDto[];
 }

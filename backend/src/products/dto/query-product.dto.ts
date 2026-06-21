@@ -9,10 +9,10 @@ export class QueryProductDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsMongoId()
-  category?: string;
+  subClass?: string;
 
   @IsOptional()
-  @IsString()
+  @IsMongoId()
   brand?: string;
 
   @IsOptional()

@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsMongoId, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
 
-export class CreateCategoryDto {
+export class CreateClassDto {
   @IsString()
   name: string;
 
@@ -10,15 +10,7 @@ export class CreateCategoryDto {
 
   @IsOptional()
   @IsString()
-  description?: string;
-
-  @IsOptional()
-  @IsString()
   image?: string;
-
-  @IsOptional()
-  @IsMongoId()
-  parent?: string;
 
   @IsOptional()
   @Type(() => Number)

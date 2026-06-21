@@ -5,13 +5,13 @@ import { Product, ProductDocument } from './schemas/product.schema';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { QueryProductDto } from './dto/query-product.dto';
-import { CategoriesService } from '../categories/categories.service';
+import { SubClassesService } from '../sub-classes/sub-classes.service';
 
 @Injectable()
 export class ProductsService {
   constructor(
     @InjectModel(Product.name) private productModel: Model<ProductDocument>,
-    private readonly categoriesService: CategoriesService,
+    private readonly subClassesService: SubClassesService,
   ) {}
 
   create(createProductDto: CreateProductDto) {
@@ -19,19 +19,19 @@ export class ProductsService {
   }
 
   async findAll(query: QueryProductDto) {
-    const { page = 1, limit = 20, search, category, brand, minPrice, maxPrice, sort } =
+    const { page = 1, limit = 20, search, subClass, brand, minPrice, maxPrice, sort } =
       query;
 
     const filter: FilterQuery<ProductDocument> = { isActive: true };
     if (search) {
       filter.$text = { $search: search };
     }
-    if (category) {
-      const categoryIds = await this.categoriesService.getDescendantIds(category);
-      filter.category = { $in: categoryIds } as any;
+    if (subClass) {
+      const subClassIds = await this.subClassesService.getDescendantIds(subClass);
+      filter.subClass = { $in: subClassIds } as any;
     }
     if (brand) {
-      filter.brand = brand;
+      filter.brand = brand as any;
     }
     if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {};
@@ -45,7 +45,8 @@ export class ProductsService {
     const [items, total] = await Promise.all([
       this.productModel
         .find(filter)
-        .populate('category')
+        .populate('subClass')
+        .populate('brand')
         .sort(sortOption)
         .skip(skip)
         .limit(limit)
@@ -63,7 +64,11 @@ export class ProductsService {
   }
 
   async findOne(id: string) {
-    const product = await this.productModel.findById(id).populate('category').exec();
+    const product = await this.productModel
+      .findById(id)
+      .populate('subClass')
+      .populate('brand')
+      .exec();
     if (!product) {
       throw new NotFoundException('Product not found');
     }
