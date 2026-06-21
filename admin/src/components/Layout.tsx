@@ -1,13 +1,35 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Tags,
+  FolderTree,
+  Award,
+  Package,
+  ShoppingCart,
+  Users,
+  LogOut,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/categories', label: 'Categories' },
-  { to: '/products', label: 'Products' },
-  { to: '/orders', label: 'Orders' },
-  { to: '/users', label: 'Users' },
+  { to: '/', label: 'Dashboard', end: true, icon: LayoutDashboard },
+  { to: '/classes', label: 'Class', icon: Tags },
+  { to: '/subclasses', label: 'Sub Class', icon: FolderTree },
+  { to: '/brands', label: 'Brands', icon: Award },
+  { to: '/products', label: 'Products', icon: Package },
+  { to: '/orders', label: 'Orders', icon: ShoppingCart },
+  { to: '/users', label: 'Users', icon: Users },
 ];
+
+function initials(name?: string) {
+  if (!name) return '?';
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -19,35 +41,50 @@ export function Layout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <aside className="flex w-56 flex-shrink-0 flex-col border-r border-gray-200 bg-white">
-        <div className="px-5 py-5 text-lg font-bold text-gray-900">brandsforless</div>
+    <div className="flex min-h-screen bg-slate-50">
+      <aside className="flex w-60 shrink-0 flex-col bg-slate-900">
+        <div className="flex items-center gap-2 px-5 py-6">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500 text-sm font-bold text-slate-900">
+            B
+          </div>
+          <span className="text-base font-semibold tracking-tight text-white">brandsforless</span>
+        </div>
         <nav className="flex-1 space-y-1 px-3">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `block rounded-md px-3 py-2 text-sm font-medium ${
-                  isActive
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-700 hover:bg-gray-100'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-slate-800 text-amber-400'
+                      : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                  }`
+                }
+              >
+                <Icon size={18} strokeWidth={2} />
+                {item.label}
+              </NavLink>
+            );
+          })}
         </nav>
-        <div className="border-t border-gray-200 px-5 py-4">
-          <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-          <p className="truncate text-xs text-gray-500">{user?.email}</p>
+        <div className="flex items-center gap-3 border-t border-slate-800 px-4 py-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500 text-sm font-semibold text-slate-900">
+            {initials(user?.name)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-white">{user?.name}</p>
+            <p className="truncate text-xs text-slate-400">{user?.email}</p>
+          </div>
           <button
             onClick={handleLogout}
-            className="mt-2 text-sm text-gray-500 underline hover:text-gray-900"
+            title="Logout"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
           >
-            Logout
+            <LogOut size={16} />
           </button>
         </div>
       </aside>

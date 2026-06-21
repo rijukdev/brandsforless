@@ -5,6 +5,7 @@ import { formatPrice } from '../lib/format';
 export function ProductCard({ product }: { product: Product }) {
   const displayPrice = product.discountPrice ?? product.price;
   const hasDiscount = product.discountPrice != null && product.discountPrice < product.price;
+  const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand;
 
   return (
     <Link to={`/products/${product._id}`} className="group block">
@@ -22,8 +23,8 @@ export function ProductCard({ product }: { product: Product }) {
         )}
       </div>
       <div className="mt-2">
-        {product.brand && (
-          <p className="text-sm font-semibold text-gray-900">{product.brand}</p>
+        {brandName && (
+          <p className="text-sm font-semibold text-gray-900">{brandName}</p>
         )}
         <p className="truncate text-sm text-gray-600">{product.name}</p>
         <div className="mt-1 flex items-center gap-2">

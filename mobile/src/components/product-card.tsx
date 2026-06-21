@@ -12,6 +12,7 @@ import type { Product } from '@/types';
 export function ProductCard({ product }: { product: Product }) {
   const displayPrice = product.discountPrice ?? product.price;
   const hasDiscount = product.discountPrice != null && product.discountPrice < product.price;
+  const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand;
 
   return (
     <Pressable
@@ -28,9 +29,9 @@ export function ProductCard({ product }: { product: Product }) {
           </View>
         )}
       </ThemedView>
-      {product.brand && (
+      {brandName && (
         <ThemedText type="smallBold" numberOfLines={1}>
-          {product.brand}
+          {brandName}
         </ThemedText>
       )}
       <ThemedText type="small" numberOfLines={1} themeColor="textSecondary">

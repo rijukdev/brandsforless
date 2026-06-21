@@ -18,19 +18,45 @@ export interface Address {
   phone: string;
 }
 
-export interface Category {
+export interface Class {
+  _id: string;
+  name: string;
+  slug: string;
+  image?: string;
+  order: number;
+  isActive: boolean;
+}
+
+export interface SubClass {
   _id: string;
   name: string;
   slug: string;
   description?: string;
   image?: string;
-  parent?: Category | string | null;
+  classes: (Class | string)[];
+  parent?: SubClass | string | null;
+  isActive: boolean;
+}
+
+export interface Brand {
+  _id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  description?: string;
+  isFeatured: boolean;
   isActive: boolean;
 }
 
 export interface ProductSpecification {
   label: string;
   value: string;
+}
+
+export interface ProductVariant {
+  size: string;
+  sku: string;
+  stock: number;
 }
 
 export interface Product {
@@ -43,10 +69,11 @@ export interface Product {
   sku: string;
   styleCode?: string;
   colorFamily?: string;
-  category: Category | string;
-  brand?: string;
+  subClass: SubClass | string;
+  brand?: Brand | string;
   images: string[];
   stock: number;
+  variants: ProductVariant[];
   isActive: boolean;
   specifications: ProductSpecification[];
   ratingsAverage: number;

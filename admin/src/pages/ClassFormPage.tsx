@@ -1,0 +1,118 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createClass, fetchClass, updateClass, type ClassInput } from '../api/classes';
+import { getErrorMessage } from '../lib/errors';
+import { slugify } from '../lib/slugify';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Card } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
+import { Input, Label } from '../components/ui/Field';
+
+const emptyForm: ClassInput = { name: '', slug: '', image: '', order: 0 };
+
+export function ClassFormPage() {
+  const { id } = useParams<{ id: string }>();
+  const isEditing = !!id;
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const [form, setForm] = useState<ClassInput>(emptyForm);
+  const [error, setError] = useState('');
+
+  const { data: existingClass } = useQuery({
+    queryKey: ['class', id],
+    queryFn: () => fetchClass(id!),
+    enabled: isEditing,
+  });
+
+  useEffect(() => {
+    if (existingClass) {
+      setForm({
+        name: existingClass.name,
+        slug: existingClass.slug,
+        image: existingClass.image ?? '',
+        order: existingClass.order ?? 0,
+        isActive: existingClass.isActive,
+      });
+    }
+  }, [existingClass]);
+
+  const saveMutation = useMutation({
+    mutationFn: () => (isEditing ? updateClass(id!, form) : createClass(form)),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['classes'] });
+      navigate('/classes');
+    },
+    onError: (err) => setError(getErrorMessage(err)),
+  });
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    saveMutation.mutate();
+  }
+
+  return (
+    <div className="flex h-[calc(100vh-4rem)] flex-col">
+      <PageHeader title={isEditing ? 'Edit class' : 'New class'} />
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <Card className="max-w-xl p-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label>Name</Label>
+              <Input
+                required
+                placeholder="e.g. Beauty"
+                value={form.name}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    name: e.target.value,
+                    slug: isEditing ? f.slug : slugify(e.target.value),
+                  }))
+                }
+              />
+            </div>
+            <div>
+              <Label>Slug</Label>
+              <Input
+                required
+                value={form.slug}
+                onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
+              />
+            </div>
+            <div>
+              <Label>Image URL (optional)</Label>
+              <Input
+                value={form.image}
+                onChange={(e) => setForm((f) => ({ ...f, image: e.target.value }))}
+              />
+            </div>
+            <div>
+              <Label>Order (position in the menu, left to right)</Label>
+              <Input
+                type="number"
+                className="w-32"
+                value={form.order ?? 0}
+                onChange={(e) => setForm((f) => ({ ...f, order: Number(e.target.value) }))}
+              />
+            </div>
+
+            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+
+            <div className="flex gap-2 pt-2">
+              <Button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? 'Saving...' : isEditing ? 'Save changes' : 'Create class'}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => navigate('/classes')}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -44,8 +44,9 @@ export function ProductDetailPage() {
     return <p className="px-4 py-8 text-red-600">Product not found.</p>;
 
   const displayPrice = product.discountPrice ?? product.price;
-  const categoryName =
-    typeof product.category === 'string' ? null : product.category.name;
+  const subClassName =
+    product.subClass && typeof product.subClass === 'object' ? product.subClass.name : null;
+  const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -65,11 +66,11 @@ export function ProductDetailPage() {
         </div>
 
         <div>
-          {product.brand && (
-            <p className="text-sm font-semibold text-gray-900">{product.brand}</p>
+          {brandName && (
+            <p className="text-sm font-semibold text-gray-900">{brandName}</p>
           )}
           <h1 className="text-xl font-medium text-gray-900">{product.name}</h1>
-          {categoryName && <p className="mt-1 text-sm text-gray-500">{categoryName}</p>}
+          {subClassName && <p className="mt-1 text-sm text-gray-500">{subClassName}</p>}
 
           <div className="mt-4 flex items-center gap-2">
             <span className="text-2xl font-semibold text-gray-900">

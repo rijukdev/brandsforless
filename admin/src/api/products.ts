@@ -1,11 +1,17 @@
 import { apiClient } from './client';
-import type { PaginatedProducts, Product, ProductSpecification } from '../types';
+import type {
+  PaginatedProducts,
+  Product,
+  ProductSpecification,
+  ProductVariant,
+} from '../types';
 
 export interface ProductQuery {
   page?: number;
   limit?: number;
   search?: string;
-  category?: string;
+  subClass?: string;
+  brand?: string;
 }
 
 export interface ProductInput {
@@ -17,10 +23,11 @@ export interface ProductInput {
   sku: string;
   styleCode?: string;
   colorFamily?: string;
-  category: string;
+  subClass: string;
   brand?: string;
   images?: string[];
   stock: number;
+  variants?: ProductVariant[];
   isActive?: boolean;
   specifications?: ProductSpecification[];
 }

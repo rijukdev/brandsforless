@@ -1,50 +1,72 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { ShoppingCart } from 'lucide-react';
 import { fetchOrders } from '../api/orders';
 import { formatPrice } from '../lib/format';
+import { orderStatusVariant } from '../lib/orderStatus';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Badge } from '../components/ui/Badge';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Spinner } from '../components/ui/Spinner';
+import {
+  tableScrollWrapperClass,
+  tableClass,
+  theadStickyClass,
+  thClass,
+  tbodyClass,
+  trClass,
+  tdClass,
+} from '../components/ui/table';
 
 export function OrdersPage() {
   const { data: orders, isLoading } = useQuery({ queryKey: ['orders'], queryFn: fetchOrders });
 
   return (
-    <div>
-      <h1 className="mb-6 text-xl font-semibold text-gray-900">Orders</h1>
+    <div className="flex h-[calc(100vh-4rem)] flex-col">
+      <PageHeader title="Orders" />
 
-      {isLoading && <p className="text-gray-500">Loading orders...</p>}
+      {isLoading && <Spinner label="Loading orders..." />}
+      {!isLoading && orders?.length === 0 && (
+        <EmptyState icon={ShoppingCart} title="No orders yet" />
+      )}
 
-      <table className="w-full border-collapse overflow-hidden rounded-lg border border-gray-200 bg-white text-sm">
-        <thead className="bg-gray-50 text-left text-gray-500">
-          <tr>
-            <th className="px-4 py-2">Order</th>
-            <th className="px-4 py-2">Customer</th>
-            <th className="px-4 py-2">Date</th>
-            <th className="px-4 py-2">Total</th>
-            <th className="px-4 py-2">Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {orders?.map((order) => (
-            <tr key={order._id}>
-              <td className="px-4 py-2">
-                <Link
-                  to={`/orders/${order._id}`}
-                  className="text-gray-900 underline hover:text-gray-700"
-                >
-                  #{order._id.slice(-8)}
-                </Link>
-              </td>
-              <td className="px-4 py-2 text-gray-500">
-                {typeof order.user === 'object' ? order.user.name : order.user}
-              </td>
-              <td className="px-4 py-2 text-gray-500">
-                {new Date(order.createdAt).toLocaleDateString()}
-              </td>
-              <td className="px-4 py-2 text-gray-500">{formatPrice(order.totalPrice)}</td>
-              <td className="px-4 py-2 capitalize text-gray-500">{order.status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {orders && orders.length > 0 && (
+        <div className={`min-h-0 flex-1 ${tableScrollWrapperClass}`}>
+          <table className={tableClass}>
+            <thead className={theadStickyClass}>
+              <tr>
+                <th className={thClass}>Order</th>
+                <th className={thClass}>Customer</th>
+                <th className={thClass}>Date</th>
+                <th className={thClass}>Total</th>
+                <th className={thClass}>Status</th>
+              </tr>
+            </thead>
+            <tbody className={tbodyClass}>
+              {orders.map((order) => (
+                <tr key={order._id} className={trClass}>
+                  <td className="px-4 py-3">
+                    <Link
+                      to={`/orders/${order._id}`}
+                      className="font-medium text-slate-900 hover:text-slate-600"
+                    >
+                      #{order._id.slice(-8)}
+                    </Link>
+                  </td>
+                  <td className={tdClass}>
+                    {typeof order.user === 'object' ? order.user.name : order.user}
+                  </td>
+                  <td className={tdClass}>{new Date(order.createdAt).toLocaleDateString()}</td>
+                  <td className={tdClass}>{formatPrice(order.totalPrice)}</td>
+                  <td className={tdClass}>
+                    <Badge variant={orderStatusVariant[order.status]}>{order.status}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

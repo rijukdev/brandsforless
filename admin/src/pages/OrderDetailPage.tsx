@@ -1,7 +1,13 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
 import { fetchOrder, updateOrderStatus } from '../api/orders';
 import { formatPrice } from '../lib/format';
+import { orderStatusVariant } from '../lib/orderStatus';
+import { Card } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
+import { Select } from '../components/ui/Field';
+import { Spinner } from '../components/ui/Spinner';
 import type { OrderStatus } from '../types';
 
 const statuses: OrderStatus[] = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
@@ -24,80 +30,112 @@ export function OrderDetailPage() {
     },
   });
 
-  if (isLoading) return <p className="text-gray-500">Loading order...</p>;
-  if (!order) return <p className="text-red-600">Order not found.</p>;
+  if (isLoading) return <Spinner label="Loading order..." />;
+  if (!order) return <p className="text-sm text-red-600">Order not found.</p>;
 
   const customer = typeof order.user === 'object' ? order.user : null;
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-xl font-semibold text-gray-900">Order #{order._id.slice(-8)}</h1>
-      {customer && (
-        <p className="mt-1 text-sm text-gray-500">
-          {customer.name} &middot; {customer.email}
-        </p>
-      )}
+    <div className="flex h-[calc(100vh-4rem)] max-w-4xl flex-col">
+      <Link
+        to="/orders"
+        className="mb-4 inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
+      >
+        <ArrowLeft size={14} />
+        Back to orders
+      </Link>
 
-      <div className="mt-4 flex items-center gap-3">
-        <label className="text-sm font-medium text-gray-700">Status</label>
-        <select
-          value={order.status}
-          onChange={(e) => statusMutation.mutate(e.target.value as OrderStatus)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm capitalize"
-        >
-          {statuses.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+      <div className="mb-6 flex shrink-0 flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Order #{order._id.slice(-8)}
+          </h1>
+          {customer && (
+            <p className="mt-1 text-sm text-slate-500">
+              {customer.name} &middot; {customer.email}
+            </p>
+          )}
+        </div>
+        <Badge variant={orderStatusVariant[order.status]}>{order.status}</Badge>
       </div>
 
-      <h2 className="mt-6 text-sm font-semibold text-gray-900">Items</h2>
-      <ul className="mt-2 divide-y divide-gray-200 text-sm">
-        {order.items.map((item) => (
-          <li key={item.product} className="flex justify-between py-2">
-            <span>
-              {item.name} &times; {item.quantity}
-            </span>
-            <span>{formatPrice(item.price * item.quantity)}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="grid grid-cols-1 gap-6 pb-1 md:grid-cols-3">
+        <div className="space-y-6 md:col-span-2">
+          <Card className="p-6">
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Items</h2>
+            <ul className="divide-y divide-slate-100 text-sm">
+              {order.items.map((item) => (
+                <li key={item.product} className="flex justify-between py-2.5">
+                  <span className="text-slate-700">
+                    {item.name} <span className="text-slate-400">&times; {item.quantity}</span>
+                  </span>
+                  <span className="font-medium text-slate-900">
+                    {formatPrice(item.price * item.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
 
-      <div className="mt-4 space-y-1 border-t border-gray-200 pt-4 text-sm">
-        <div className="flex justify-between text-gray-600">
-          <span>Items</span>
-          <span>{formatPrice(order.itemsPrice)}</span>
+          <Card className="p-6">
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Shipping address</h2>
+            <address className="text-sm not-italic leading-relaxed text-slate-600">
+              {order.shippingAddress.fullName}
+              <br />
+              {order.shippingAddress.line1}
+              {order.shippingAddress.line2 && <>, {order.shippingAddress.line2}</>}
+              <br />
+              {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
+              {order.shippingAddress.postalCode}
+              <br />
+              {order.shippingAddress.country}
+              <br />
+              {order.shippingAddress.phone}
+            </address>
+          </Card>
         </div>
-        <div className="flex justify-between text-gray-600">
-          <span>Shipping</span>
-          <span>{formatPrice(order.shippingPrice)}</span>
-        </div>
-        <div className="flex justify-between text-gray-600">
-          <span>Tax</span>
-          <span>{formatPrice(order.taxPrice)}</span>
-        </div>
-        <div className="flex justify-between text-base font-semibold text-gray-900">
-          <span>Total</span>
-          <span>{formatPrice(order.totalPrice)}</span>
+
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Status</h2>
+            <Select
+              value={order.status}
+              onChange={(e) => statusMutation.mutate(e.target.value as OrderStatus)}
+              className="capitalize"
+            >
+              {statuses.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Select>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Summary</h2>
+            <div className="space-y-1.5 text-sm">
+              <div className="flex justify-between text-slate-600">
+                <span>Items</span>
+                <span>{formatPrice(order.itemsPrice)}</span>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>Shipping</span>
+                <span>{formatPrice(order.shippingPrice)}</span>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>Tax</span>
+                <span>{formatPrice(order.taxPrice)}</span>
+              </div>
+              <div className="mt-2 flex justify-between border-t border-slate-100 pt-2 text-base font-semibold text-slate-900">
+                <span>Total</span>
+                <span>{formatPrice(order.totalPrice)}</span>
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
-
-      <h2 className="mt-6 text-sm font-semibold text-gray-900">Shipping address</h2>
-      <address className="mt-2 text-sm text-gray-600">
-        {order.shippingAddress.fullName}
-        <br />
-        {order.shippingAddress.line1}
-        {order.shippingAddress.line2 && <>, {order.shippingAddress.line2}</>}
-        <br />
-        {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
-        {order.shippingAddress.postalCode}
-        <br />
-        {order.shippingAddress.country}
-        <br />
-        {order.shippingAddress.phone}
-      </address>
+      </div>
     </div>
   );
 }

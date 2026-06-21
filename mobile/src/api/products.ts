@@ -5,7 +5,7 @@ export interface ProductQuery {
   page?: number;
   limit?: number;
   search?: string;
-  category?: string;
+  subClass?: string;
 }
 
 export function fetchProducts(query: ProductQuery = {}) {

@@ -54,7 +54,9 @@ export default function ProductDetailScreen() {
   }
 
   const displayPrice = product.discountPrice ?? product.price;
-  const categoryName = typeof product.category === 'string' ? null : product.category.name;
+  const subClassName =
+    product.subClass && typeof product.subClass === 'object' ? product.subClass.name : null;
+  const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand;
 
   return (
     <ThemedView style={styles.container}>
@@ -65,13 +67,13 @@ export default function ProductDetailScreen() {
           )}
         </ThemedView>
 
-        {product.brand && <ThemedText type="smallBold">{product.brand}</ThemedText>}
+        {brandName && <ThemedText type="smallBold">{brandName}</ThemedText>}
         <ThemedText type="subtitle" style={styles.name}>
           {product.name}
         </ThemedText>
-        {categoryName && (
+        {subClassName && (
           <ThemedText themeColor="textSecondary" type="small">
-            {categoryName}
+            {subClassName}
           </ThemedText>
         )}
 

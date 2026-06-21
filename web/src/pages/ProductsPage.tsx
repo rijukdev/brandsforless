@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProducts } from '../api/products';
-import { fetchCategories } from '../api/categories';
+import { fetchSubClasses } from '../api/subClasses';
 import { ProductCard } from '../components/ProductCard';
 
 export function ProductsPage() {
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
+  const [subClass, setSubClass] = useState('');
   const [page, setPage] = useState(1);
 
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: fetchCategories,
+  const { data: subClasses } = useQuery({
+    queryKey: ['subclasses'],
+    queryFn: fetchSubClasses,
   });
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['products', { search, category, page }],
+    queryKey: ['products', { search, subClass, page }],
     queryFn: () =>
       fetchProducts({
         search: search || undefined,
-        category: category || undefined,
+        subClass: subClass || undefined,
         page,
         limit: 12,
       }),
@@ -39,17 +39,17 @@ export function ProductsPage() {
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
         />
         <select
-          value={category}
+          value={subClass}
           onChange={(e) => {
-            setCategory(e.target.value);
+            setSubClass(e.target.value);
             setPage(1);
           }}
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
         >
-          <option value="">All categories</option>
-          {categories?.map((c) => (
-            <option key={c._id} value={c._id}>
-              {c.name}
+          <option value="">All sub classes</option>
+          {subClasses?.map((sc) => (
+            <option key={sc._id} value={sc._id}>
+              {sc.name}
             </option>
           ))}
         </select>
