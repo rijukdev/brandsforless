@@ -1,0 +1,15 @@
+{
+  "name": "brandsforless-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reverse proxy that unifies backend, web, and admin under one local URL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "http-proxy-middleware": "^3.0.3"
+  }
+}
