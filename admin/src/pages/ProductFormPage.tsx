@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
-import { fetchSubClasses } from '../api/subClasses';
+import { fetchDivisions } from '../api/divisions';
+import { fetchDepartments } from '../api/departments';
+import { fetchClasses } from '../api/classes';
 import { fetchBrands } from '../api/brands';
 import {
   createProduct,
@@ -16,6 +18,7 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Checkbox, Input, Label, Select, Textarea } from '../components/ui/Field';
+import { Combobox } from '../components/ui/Combobox';
 import type { ProductSpecification, ProductVariant } from '../types';
 
 const emptyForm: ProductInput = {
@@ -27,7 +30,9 @@ const emptyForm: ProductInput = {
   sku: '',
   styleCode: '',
   colorFamily: '',
-  subClass: '',
+  dimension: '',
+  division: '',
+  department: '',
   brand: '',
   images: [],
   stock: 0,
@@ -49,8 +54,11 @@ export function ProductFormPage() {
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [imagesText, setImagesText] = useState('');
   const [error, setError] = useState('');
+  const [classId, setClassId] = useState('');
 
-  const { data: subClasses } = useQuery({ queryKey: ['subclasses'], queryFn: fetchSubClasses });
+  const { data: classes } = useQuery({ queryKey: ['classes'], queryFn: fetchClasses });
+  const { data: divisions } = useQuery({ queryKey: ['divisions'], queryFn: fetchDivisions });
+  const { data: departments } = useQuery({ queryKey: ['departments'], queryFn: fetchDepartments });
   const { data: brands } = useQuery({ queryKey: ['brands'], queryFn: fetchBrands });
   const { data: existingProduct } = useQuery({
     queryKey: ['product', id],
@@ -60,6 +68,11 @@ export function ProductFormPage() {
 
   useEffect(() => {
     if (existingProduct) {
+      const divisionId =
+        !existingProduct.division || typeof existingProduct.division === 'string'
+          ? (existingProduct.division as string | undefined) ?? ''
+          : existingProduct.division._id;
+
       setForm({
         name: existingProduct.name,
         slug: existingProduct.slug,
@@ -69,10 +82,12 @@ export function ProductFormPage() {
         sku: existingProduct.sku,
         styleCode: existingProduct.styleCode ?? '',
         colorFamily: existingProduct.colorFamily ?? '',
-        subClass:
-          !existingProduct.subClass || typeof existingProduct.subClass === 'string'
-            ? (existingProduct.subClass as string | undefined) ?? ''
-            : existingProduct.subClass._id,
+        dimension: existingProduct.dimension ?? '',
+        division: divisionId,
+        department:
+          !existingProduct.department || typeof existingProduct.department === 'string'
+            ? (existingProduct.department as string | undefined) ?? ''
+            : existingProduct.department._id,
         brand:
           !existingProduct.brand || typeof existingProduct.brand === 'string'
             ? (existingProduct.brand as string | undefined) ?? ''
@@ -84,13 +99,29 @@ export function ProductFormPage() {
         specifications: existingProduct.specifications,
       });
       setImagesText(existingProduct.images.join('\n'));
+
+      if (typeof existingProduct.division === 'object' && existingProduct.division) {
+        const firstClass = existingProduct.division.classes[0];
+        setClassId(firstClass ? (typeof firstClass === 'string' ? firstClass : firstClass._id) : '');
+      }
     }
   }, [existingProduct]);
+
+  const divisionOptions = (classId
+    ? divisions?.filter((d) => d.classes.some((c) => (typeof c === 'string' ? c : c._id) === classId))
+    : divisions
+  )?.map((d) => ({ value: d._id, label: d.name })) ?? [];
+
+  const departmentOptions =
+    departments
+      ?.filter((dep) => dep.divisions.some((d) => (typeof d === 'string' ? d : d._id) === form.division))
+      .map((dep) => ({ value: dep._id, label: dep.name })) ?? [];
 
   const saveMutation = useMutation({
     mutationFn: () => {
       const payload: ProductInput = {
         ...form,
+        department: form.department || undefined,
         brand: form.brand || undefined,
         images: imagesText.split('\n').map((s) => s.trim()).filter(Boolean),
       };
@@ -106,6 +137,10 @@ export function ProductFormPage() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
+    if (!form.division) {
+      setError('Division is required.');
+      return;
+    }
     saveMutation.mutate();
   }
 
@@ -244,7 +279,7 @@ export function ProductFormPage() {
         <Card className="p-6">
           <SectionTitle>Identifiers & taxonomy</SectionTitle>
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-4 gap-4">
               <div>
                 <Label>SKU</Label>
                 <Input
@@ -267,37 +302,64 @@ export function ProductFormPage() {
                   onChange={(e) => setForm((f) => ({ ...f, colorFamily: e.target.value }))}
                 />
               </div>
+              <div>
+                <Label>Dimension</Label>
+                <Input
+                  placeholder="e.g. 30 x 20 x 10 cm"
+                  value={form.dimension}
+                  onChange={(e) => setForm((f) => ({ ...f, dimension: e.target.value }))}
+                />
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Sub Class</Label>
-                <Select
-                  required
-                  value={form.subClass}
-                  onChange={(e) => setForm((f) => ({ ...f, subClass: e.target.value }))}
-                >
-                  <option value="">Select sub class</option>
-                  {subClasses?.map((sc) => (
-                    <option key={sc._id} value={sc._id}>
-                      {sc.name}
-                    </option>
-                  ))}
-                </Select>
+                <Label>Class</Label>
+                <Combobox
+                  placeholder="All classes"
+                  emptyLabel="All classes"
+                  options={(classes ?? []).map((c) => ({ value: c._id, label: c.name }))}
+                  value={classId}
+                  onChange={(next) => {
+                    setClassId(next);
+                    setForm((f) => ({ ...f, division: '', department: '' }));
+                  }}
+                />
               </div>
               <div>
-                <Label>Brand</Label>
-                <Select
-                  value={form.brand}
-                  onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}
-                >
-                  <option value="">No brand</option>
-                  {brands?.map((b) => (
-                    <option key={b._id} value={b._id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </Select>
+                <Label>Division</Label>
+                <Combobox
+                  placeholder={classId ? 'Select division' : 'Select class first'}
+                  disabled={!classId}
+                  options={divisionOptions}
+                  value={form.division}
+                  onChange={(next) => setForm((f) => ({ ...f, division: next, department: '' }))}
+                />
               </div>
+              <div>
+                <Label>Department</Label>
+                <Combobox
+                  placeholder={form.division ? 'Select department' : 'Select division first'}
+                  emptyLabel="No department"
+                  disabled={!form.division}
+                  options={departmentOptions}
+                  value={form.department ?? ''}
+                  onChange={(next) => setForm((f) => ({ ...f, department: next }))}
+                />
+              </div>
+            </div>
+            <div className="max-w-xs">
+              <Label>Brand</Label>
+              <Select
+                value={form.brand}
+                onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}
+              >
+                <option value="">No brand</option>
+                {brands?.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
             </div>
           </div>
         </Card>

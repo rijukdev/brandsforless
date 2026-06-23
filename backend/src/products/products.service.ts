@@ -5,30 +5,25 @@ import { Product, ProductDocument } from './schemas/product.schema';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { QueryProductDto } from './dto/query-product.dto';
-import { SubClassesService } from '../sub-classes/sub-classes.service';
 
 @Injectable()
 export class ProductsService {
-  constructor(
-    @InjectModel(Product.name) private productModel: Model<ProductDocument>,
-    private readonly subClassesService: SubClassesService,
-  ) {}
+  constructor(@InjectModel(Product.name) private productModel: Model<ProductDocument>) {}
 
   create(createProductDto: CreateProductDto) {
     return this.productModel.create(createProductDto);
   }
 
   async findAll(query: QueryProductDto) {
-    const { page = 1, limit = 20, search, subClass, brand, minPrice, maxPrice, sort } =
+    const { page = 1, limit = 20, search, division, brand, minPrice, maxPrice, sort } =
       query;
 
     const filter: FilterQuery<ProductDocument> = { isActive: true };
     if (search) {
       filter.$text = { $search: search };
     }
-    if (subClass) {
-      const subClassIds = await this.subClassesService.getDescendantIds(subClass);
-      filter.subClass = { $in: subClassIds } as any;
+    if (division) {
+      filter.division = division as any;
     }
     if (brand) {
       filter.brand = brand as any;
@@ -45,7 +40,8 @@ export class ProductsService {
     const [items, total] = await Promise.all([
       this.productModel
         .find(filter)
-        .populate('subClass')
+        .populate('division')
+        .populate('department')
         .populate('brand')
         .sort(sortOption)
         .skip(skip)
@@ -66,7 +62,8 @@ export class ProductsService {
   async findOne(id: string) {
     const product = await this.productModel
       .findById(id)
-      .populate('subClass')
+      .populate('division')
+      .populate('department')
       .populate('brand')
       .exec();
     if (!product) {

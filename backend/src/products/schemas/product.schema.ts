@@ -56,8 +56,14 @@ export class Product {
   @Prop({ index: true })
   colorFamily?: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'SubClass', required: true })
-  subClass: Types.ObjectId;
+  @Prop()
+  dimension?: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'Division', required: true })
+  division: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: 'Department', index: true })
+  department?: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'Brand', index: true })
   brand?: Types.ObjectId;

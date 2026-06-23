@@ -64,8 +64,16 @@ export class CreateProductDto {
   @IsString()
   colorFamily?: string;
 
+  @IsOptional()
+  @IsString()
+  dimension?: string;
+
   @IsMongoId()
-  subClass: string;
+  division: string;
+
+  @IsOptional()
+  @IsMongoId()
+  department?: string;
 
   @IsOptional()
   @IsMongoId()

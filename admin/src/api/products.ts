@@ -10,7 +10,7 @@ export interface ProductQuery {
   page?: number;
   limit?: number;
   search?: string;
-  subClass?: string;
+  division?: string;
   brand?: string;
 }
 
@@ -23,7 +23,9 @@ export interface ProductInput {
   sku: string;
   styleCode?: string;
   colorFamily?: string;
-  subClass: string;
+  dimension?: string;
+  division: string;
+  department?: string;
   brand?: string;
   images?: string[];
   stock: number;
