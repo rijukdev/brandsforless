@@ -14,7 +14,7 @@ export class ClassesService {
   }
 
   findAll() {
-    // Unfiltered (mirrors SubClassesService.findAll) so admin can see and
+    // Unfiltered (mirrors DivisionsService.findAll) so admin can see and
     // manage inactive classes too.
     return this.classModel.find().sort('order name').exec();
   }

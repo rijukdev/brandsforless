@@ -27,14 +27,13 @@ export interface Class {
   isActive: boolean;
 }
 
-export interface SubClass {
+export interface Division {
   _id: string;
   name: string;
   slug: string;
   description?: string;
   image?: string;
   classes: (Class | string)[];
-  parent?: SubClass | string | null;
   isActive: boolean;
 }
 
@@ -69,7 +68,8 @@ export interface Product {
   sku: string;
   styleCode?: string;
   colorFamily?: string;
-  subClass: SubClass | string;
+  dimension?: string;
+  division: Division | string;
   brand?: Brand | string;
   images: string[];
   stock: number;

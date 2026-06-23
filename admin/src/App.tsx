@@ -5,8 +5,10 @@ import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ClassesPage } from './pages/ClassesPage';
 import { ClassFormPage } from './pages/ClassFormPage';
-import { SubClassesPage } from './pages/SubClassesPage';
-import { SubClassFormPage } from './pages/SubClassFormPage';
+import { DivisionsPage } from './pages/DivisionsPage';
+import { DivisionFormPage } from './pages/DivisionFormPage';
+import { DepartmentsPage } from './pages/DepartmentsPage';
+import { DepartmentFormPage } from './pages/DepartmentFormPage';
 import { BrandsPage } from './pages/BrandsPage';
 import { BrandFormPage } from './pages/BrandFormPage';
 import { ProductsPage } from './pages/ProductsPage';
@@ -25,9 +27,12 @@ function App() {
           <Route path="classes" element={<ClassesPage />} />
           <Route path="classes/new" element={<ClassFormPage />} />
           <Route path="classes/:id/edit" element={<ClassFormPage />} />
-          <Route path="subclasses" element={<SubClassesPage />} />
-          <Route path="subclasses/new" element={<SubClassFormPage />} />
-          <Route path="subclasses/:id/edit" element={<SubClassFormPage />} />
+          <Route path="divisions" element={<DivisionsPage />} />
+          <Route path="divisions/new" element={<DivisionFormPage />} />
+          <Route path="divisions/:id/edit" element={<DivisionFormPage />} />
+          <Route path="departments" element={<DepartmentsPage />} />
+          <Route path="departments/new" element={<DepartmentFormPage />} />
+          <Route path="departments/:id/edit" element={<DepartmentFormPage />} />
           <Route path="brands" element={<BrandsPage />} />
           <Route path="brands/new" element={<BrandFormPage />} />
           <Route path="brands/:id/edit" element={<BrandFormPage />} />

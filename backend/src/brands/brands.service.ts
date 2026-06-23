@@ -14,7 +14,7 @@ export class BrandsService {
   }
 
   findAll(featuredOnly = false) {
-    // Unfiltered by default (mirrors SubClassesService.findAll) so admin can
+    // Unfiltered by default (mirrors DivisionsService.findAll) so admin can
     // see and manage inactive brands too; featured is for the public homepage strip.
     const filter = featuredOnly ? { isActive: true, isFeatured: true } : {};
     return this.brandModel.find(filter).sort('name').exec();

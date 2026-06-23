@@ -44,7 +44,7 @@ export function ClassesPage() {
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <PageHeader
         title="Class"
-        description="The top-level departments shown in the main navigation menu (New Arrivals, Beauty, Men, etc.). Stored separately from the nested product Sub Classes. Order controls left-to-right position."
+        description="The top-level departments shown in the main navigation menu (New Arrivals, Beauty, Men, etc.). Stored separately from the nested product Divisions. Order controls left-to-right position."
         action={
           <Link to="/classes/new" className={buttonClasses('primary')}>
             <Plus size={16} />

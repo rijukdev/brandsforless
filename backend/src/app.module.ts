@@ -5,7 +5,8 @@ import { AppController } from './app.controller';
 import configuration from './config/configuration';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
-import { SubClassesModule } from './sub-classes/sub-classes.module';
+import { DivisionsModule } from './divisions/divisions.module';
+import { DepartmentsModule } from './departments/departments.module';
 import { ClassesModule } from './classes/classes.module';
 import { ProductsModule } from './products/products.module';
 import { CartModule } from './cart/cart.module';
@@ -27,7 +28,8 @@ import { WishlistModule } from './wishlist/wishlist.module';
     }),
     AuthModule,
     UsersModule,
-    SubClassesModule,
+    DivisionsModule,
+    DepartmentsModule,
     ClassesModule,
     BrandsModule,
     ProductsModule,

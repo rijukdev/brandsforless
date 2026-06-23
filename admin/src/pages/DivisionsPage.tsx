@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, FolderTree } from 'lucide-react';
-import { deleteSubClass, fetchSubClasses } from '../api/subClasses';
+import { deleteDivision, fetchDivisions } from '../api/divisions';
 import { fetchClasses } from '../api/classes';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
@@ -21,71 +21,45 @@ import {
   tdClass,
   tdPrimaryClass,
 } from '../components/ui/table';
-import type { SubClass } from '../types';
+import type { Division } from '../types';
 
-export function SubClassesPage() {
+export function DivisionsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('');
-  const [pendingDelete, setPendingDelete] = useState<SubClass | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Division | null>(null);
 
-  const { data: subClasses, isLoading } = useQuery({
-    queryKey: ['subclasses'],
-    queryFn: fetchSubClasses,
+  const { data: divisions, isLoading } = useQuery({
+    queryKey: ['divisions'],
+    queryFn: fetchDivisions,
   });
   const { data: classes } = useQuery({ queryKey: ['classes'], queryFn: fetchClasses });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteSubClass(id),
+    mutationFn: (id: string) => deleteDivision(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subclasses'] });
+      queryClient.invalidateQueries({ queryKey: ['divisions'] });
       setPendingDelete(null);
     },
   });
 
-  // Leaves don't carry their own `classes` — only their top-level ancestor
-  // does — so filtering by Class needs to walk each sub class's parent
-  // chain and union in everything it inherits, not just its own field.
-  const inheritedClassIds = useMemo(() => {
-    const byId = new Map((subClasses ?? []).map((sc) => [sc._id, sc]));
-    const cache = new Map<string, Set<string>>();
-
-    function resolve(subClass: SubClass): Set<string> {
-      const cached = cache.get(subClass._id);
-      if (cached) return cached;
-      const ids = new Set(
-        subClass.classes.map((c) => (typeof c === 'string' ? c : c._id)),
-      );
-      const parentId =
-        typeof subClass.parent === 'string' ? subClass.parent : subClass.parent?._id;
-      const parent = parentId ? byId.get(parentId) : undefined;
-      if (parent) {
-        for (const id of resolve(parent)) ids.add(id);
-      }
-      cache.set(subClass._id, ids);
-      return ids;
-    }
-
-    for (const sc of subClasses ?? []) resolve(sc);
-    return cache;
-  }, [subClasses]);
-
-  const filteredSubClasses = subClasses?.filter((subClass) => {
-    const matchesSearch = subClass.name.toLowerCase().includes(search.toLowerCase());
+  const filteredDivisions = divisions?.filter((division) => {
+    const matchesSearch = division.name.toLowerCase().includes(search.toLowerCase());
     const matchesClass =
-      !classFilter || (inheritedClassIds.get(subClass._id)?.has(classFilter) ?? false);
+      !classFilter ||
+      division.classes.some((c) => (typeof c === 'string' ? c : c._id) === classFilter);
     return matchesSearch && matchesClass;
   });
 
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <PageHeader
-        title="Sub Class"
-        description="The nested product taxonomy (Shoes, Casual Shoes, Bath & Body, etc.). A sub class can belong to multiple Classes (e.g. Shoes under both Men and Women), and can optionally nest under another sub class for deeper levels (e.g. Casual Shoes under Shoes)."
+        title="Division"
+        description="The product taxonomy (Shoes, Bath & Body, etc.). A division can belong to multiple Classes (e.g. Shoes under both Men and Women)."
         action={
-          <Link to="/subclasses/new" className={buttonClasses('primary')}>
+          <Link to="/divisions/new" className={buttonClasses('primary')}>
             <Plus size={16} />
-            New sub class
+            New division
           </Link>
         }
       />
@@ -95,7 +69,7 @@ export function SubClassesPage() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
             type="search"
-            placeholder="Search sub classes..."
+            placeholder="Search divisions..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -111,12 +85,12 @@ export function SubClassesPage() {
         </Select>
       </div>
 
-      {isLoading && <Spinner label="Loading sub classes..." />}
-      {!isLoading && filteredSubClasses && filteredSubClasses.length === 0 && (
-        <EmptyState icon={FolderTree} title="No sub classes found" description="Try a different search or filter." />
+      {isLoading && <Spinner label="Loading divisions..." />}
+      {!isLoading && filteredDivisions && filteredDivisions.length === 0 && (
+        <EmptyState icon={FolderTree} title="No divisions found" description="Try a different search or filter." />
       )}
 
-      {filteredSubClasses && filteredSubClasses.length > 0 && (
+      {filteredDivisions && filteredDivisions.length > 0 && (
         <div className={`min-h-0 flex-1 ${tableScrollWrapperClass}`}>
           <table className={tableClass}>
             <thead className={theadStickyClass}>
@@ -124,28 +98,22 @@ export function SubClassesPage() {
                 <th className={thClass}>Name</th>
                 <th className={thClass}>Slug</th>
                 <th className={thClass}>Classes</th>
-                <th className={thClass}>Parent sub class</th>
                 <th className={thClass}></th>
               </tr>
             </thead>
             <tbody className={tbodyClass}>
-              {filteredSubClasses.map((subClass) => (
-                <tr key={subClass._id} className={trClass}>
-                  <td className={tdPrimaryClass}>{subClass.name}</td>
-                  <td className={tdClass}>{subClass.slug}</td>
+              {filteredDivisions.map((division) => (
+                <tr key={division._id} className={trClass}>
+                  <td className={tdPrimaryClass}>{division.name}</td>
+                  <td className={tdClass}>{division.slug}</td>
                   <td className={tdClass}>
-                    {subClass.classes.length
-                      ? subClass.classes.map((c) => (typeof c === 'object' ? c.name : c)).join(', ')
-                      : '—'}
-                  </td>
-                  <td className={tdClass}>
-                    {typeof subClass.parent === 'object' && subClass.parent
-                      ? subClass.parent.name
+                    {division.classes.length
+                      ? division.classes.map((c) => (typeof c === 'object' ? c.name : c)).join(', ')
                       : '—'}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link
-                      to={`/subclasses/${subClass._id}/edit`}
+                      to={`/divisions/${division._id}/edit`}
                       className={`${buttonClasses('ghost', 'sm')} mr-1`}
                     >
                       Edit
@@ -153,7 +121,7 @@ export function SubClassesPage() {
                     <Button
                       variant="ghost-danger"
                       size="sm"
-                      onClick={() => setPendingDelete(subClass)}
+                      onClick={() => setPendingDelete(division)}
                     >
                       Delete
                     </Button>
@@ -167,7 +135,7 @@ export function SubClassesPage() {
 
       <ConfirmDialog
         open={!!pendingDelete}
-        title={`Delete sub class "${pendingDelete?.name}"?`}
+        title={`Delete division "${pendingDelete?.name}"?`}
         description="This cannot be undone."
         isLoading={deleteMutation.isPending}
         onCancel={() => setPendingDelete(null)}

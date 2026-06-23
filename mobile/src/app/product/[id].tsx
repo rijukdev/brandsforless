@@ -54,8 +54,8 @@ export default function ProductDetailScreen() {
   }
 
   const displayPrice = product.discountPrice ?? product.price;
-  const subClassName =
-    product.subClass && typeof product.subClass === 'object' ? product.subClass.name : null;
+  const divisionName =
+    product.division && typeof product.division === 'object' ? product.division.name : null;
   const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand;
 
   return (
@@ -71,9 +71,9 @@ export default function ProductDetailScreen() {
         <ThemedText type="subtitle" style={styles.name}>
           {product.name}
         </ThemedText>
-        {subClassName && (
+        {divisionName && (
           <ThemedText themeColor="textSecondary" type="small">
-            {subClassName}
+            {divisionName}
           </ThemedText>
         )}
 

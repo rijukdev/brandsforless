@@ -10,14 +10,13 @@ export interface User {
   createdAt: string;
 }
 
-export interface SubClass {
+export interface Division {
   _id: string;
   name: string;
   slug: string;
   description?: string;
   image?: string;
   classes: (Class | string)[];
-  parent?: SubClass | string | null;
   order: number;
   isActive: boolean;
 }
@@ -27,6 +26,15 @@ export interface Class {
   name: string;
   slug: string;
   image?: string;
+  order: number;
+  isActive: boolean;
+}
+
+export interface Department {
+  _id: string;
+  name: string;
+  slug: string;
+  divisions: (Division | string)[];
   order: number;
   isActive: boolean;
 }
@@ -62,7 +70,9 @@ export interface Product {
   sku: string;
   styleCode?: string;
   colorFamily?: string;
-  subClass: SubClass | string;
+  dimension?: string;
+  division: Division | string;
+  department?: Department | string | null;
   brand?: Brand | string;
   images: string[];
   stock: number;

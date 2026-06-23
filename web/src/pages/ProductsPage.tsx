@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProducts } from '../api/products';
-import { fetchSubClasses } from '../api/subClasses';
+import { fetchDivisions } from '../api/divisions';
 import { ProductCard } from '../components/ProductCard';
 
 export function ProductsPage() {
   const [search, setSearch] = useState('');
-  const [subClass, setSubClass] = useState('');
+  const [division, setDivision] = useState('');
   const [page, setPage] = useState(1);
 
-  const { data: subClasses } = useQuery({
-    queryKey: ['subclasses'],
-    queryFn: fetchSubClasses,
+  const { data: divisions } = useQuery({
+    queryKey: ['divisions'],
+    queryFn: fetchDivisions,
   });
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['products', { search, subClass, page }],
+    queryKey: ['products', { search, division, page }],
     queryFn: () =>
       fetchProducts({
         search: search || undefined,
-        subClass: subClass || undefined,
+        division: division || undefined,
         page,
         limit: 12,
       }),
@@ -39,17 +39,17 @@ export function ProductsPage() {
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
         />
         <select
-          value={subClass}
+          value={division}
           onChange={(e) => {
-            setSubClass(e.target.value);
+            setDivision(e.target.value);
             setPage(1);
           }}
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
         >
-          <option value="">All sub classes</option>
-          {subClasses?.map((sc) => (
-            <option key={sc._id} value={sc._id}>
-              {sc.name}
+          <option value="">All divisions</option>
+          {divisions?.map((d) => (
+            <option key={d._id} value={d._id}>
+              {d.name}
             </option>
           ))}
         </select>

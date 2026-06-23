@@ -5,7 +5,7 @@ export interface ProductQuery {
   page?: number;
   limit?: number;
   search?: string;
-  subClass?: string;
+  division?: string;
   brand?: string;
   minPrice?: number;
   maxPrice?: number;

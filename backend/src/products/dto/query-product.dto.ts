@@ -9,7 +9,7 @@ export class QueryProductDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsMongoId()
-  subClass?: string;
+  division?: string;
 
   @IsOptional()
   @IsMongoId()

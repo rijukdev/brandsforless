@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
-export type SubClassDocument = Document & SubClass;
+export type DivisionDocument = Document & Division;
 
 @Schema({ timestamps: true })
-export class SubClass {
+export class Division {
   _id: Types.ObjectId;
 
   @Prop({ required: true })
@@ -19,14 +19,10 @@ export class SubClass {
   @Prop()
   image?: string;
 
-  // Which Class department(s) this sub class shows up under (e.g. Shoes
+  // Which Class department(s) this division shows up under (e.g. Shoes
   // belongs under both Men and Women). Multi-select, many-to-many.
   @Prop({ type: [Types.ObjectId], ref: 'Class', default: [], index: true })
   classes: Types.ObjectId[];
-
-  // Optional parent SubClass, for deeper nesting (e.g. Casual Shoes under Shoes).
-  @Prop({ type: Types.ObjectId, ref: 'SubClass', default: null, index: true })
-  parent?: Types.ObjectId | null;
 
   @Prop({ default: 0 })
   order: number;
@@ -35,4 +31,4 @@ export class SubClass {
   isActive: boolean;
 }
 
-export const SubClassSchema = SchemaFactory.createForClass(SubClass);
+export const DivisionSchema = SchemaFactory.createForClass(Division);

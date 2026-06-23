@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Tags,
   FolderTree,
+  Layers,
   Award,
   Package,
   ShoppingCart,
@@ -14,7 +15,8 @@ import { useAuth } from '../context/AuthContext';
 const navItems = [
   { to: '/', label: 'Dashboard', end: true, icon: LayoutDashboard },
   { to: '/classes', label: 'Class', icon: Tags },
-  { to: '/subclasses', label: 'Sub Class', icon: FolderTree },
+  { to: '/divisions', label: 'Division', icon: FolderTree },
+  { to: '/departments', label: 'Department', icon: Layers },
   { to: '/brands', label: 'Brands', icon: Award },
   { to: '/products', label: 'Products', icon: Package },
   { to: '/orders', label: 'Orders', icon: ShoppingCart },

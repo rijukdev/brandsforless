@@ -8,7 +8,7 @@ import {
   IsString,
 } from 'class-validator';
 
-export class CreateSubClassDto {
+export class CreateDepartmentDto {
   @IsString()
   name: string;
 
@@ -16,21 +16,9 @@ export class CreateSubClassDto {
   slug: string;
 
   @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsOptional()
-  @IsString()
-  image?: string;
-
-  @IsOptional()
   @IsArray()
   @IsMongoId({ each: true })
-  classes?: string[];
-
-  @IsOptional()
-  @IsMongoId()
-  parent?: string;
+  divisions?: string[];
 
   @IsOptional()
   @Type(() => Number)

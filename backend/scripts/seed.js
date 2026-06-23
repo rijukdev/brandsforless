@@ -61,8 +61,8 @@ async function findExisting(path, predicate) {
   return list.find(predicate);
 }
 
-async function seedSubClasses() {
-  console.log('\nSub classes');
+async function seedDivisions() {
+  console.log('\nDivisions');
   // Department names map to existing Class documents (top-level nav, seeded
   // separately / created via the admin UI) — looked up by name, not created here.
   const departments = {
@@ -86,35 +86,35 @@ async function seedSubClasses() {
     }
 
     const deptSlug = `sc-${dept.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-    let deptSub = await findExisting('/subclasses', (c) => c.slug === deptSlug);
-    if (!deptSub) {
-      deptSub = await createIfMissing(dept, () =>
-        api('POST', '/subclasses', { name: dept, slug: deptSlug, classes: [deptClass._id], order: 1 }),
+    let deptDiv = await findExisting('/divisions', (c) => c.slug === deptSlug);
+    if (!deptDiv) {
+      deptDiv = await createIfMissing(dept, () =>
+        api('POST', '/divisions', { name: dept, slug: deptSlug, classes: [deptClass._id], order: 1 }),
       );
     }
-    if (!deptSub) continue;
-    ids[dept] = deptSub._id;
+    if (!deptDiv) continue;
+    ids[dept] = deptDiv._id;
 
     for (const [group, subs] of Object.entries(groups)) {
       const groupSlug = `${deptSlug}-${group.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-      let groupSub = await findExisting('/subclasses', (c) => c.slug === groupSlug);
-      if (!groupSub) {
-        groupSub = await createIfMissing(`${dept} > ${group}`, () =>
-          api('POST', '/subclasses', { name: group, slug: groupSlug, parent: deptSub._id, order: 1 }),
+      let groupDiv = await findExisting('/divisions', (c) => c.slug === groupSlug);
+      if (!groupDiv) {
+        groupDiv = await createIfMissing(`${dept} > ${group}`, () =>
+          api('POST', '/divisions', { name: group, slug: groupSlug, parent: deptDiv._id, order: 1 }),
         );
       }
-      if (!groupSub) continue;
-      ids[`${dept}>${group}`] = groupSub._id;
+      if (!groupDiv) continue;
+      ids[`${dept}>${group}`] = groupDiv._id;
 
       for (const sub of subs) {
         const subSlug = `${groupSlug}-${sub.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-        let subSub = await findExisting('/subclasses', (c) => c.slug === subSlug);
-        if (!subSub) {
-          subSub = await createIfMissing(`${dept} > ${group} > ${sub}`, () =>
-            api('POST', '/subclasses', { name: sub, slug: subSlug, parent: groupSub._id, order: 1 }),
+        let subDiv = await findExisting('/divisions', (c) => c.slug === subSlug);
+        if (!subDiv) {
+          subDiv = await createIfMissing(`${dept} > ${group} > ${sub}`, () =>
+            api('POST', '/divisions', { name: sub, slug: subSlug, parent: groupDiv._id, order: 1 }),
           );
         }
-        if (subSub) ids[`${dept}>${group}>${sub}`] = subSub._id;
+        if (subDiv) ids[`${dept}>${group}>${sub}`] = subDiv._id;
       }
     }
   }
@@ -154,7 +154,7 @@ async function seedBrands() {
   return ids;
 }
 
-async function seedProducts(subClassIds, brandIds) {
+async function seedProducts(divisionIds, brandIds) {
   console.log('\nProducts');
 
   const products = [
@@ -162,7 +162,7 @@ async function seedProducts(subClassIds, brandIds) {
       name: 'Running Shoe',
       price: 299,
       discountPrice: 199,
-      subClass: subClassIds.Sportswear,
+      division: divisionIds.Sportswear,
       brand: brandIds['New Balance'],
       stock: 60,
       variants: [
@@ -178,7 +178,7 @@ async function seedProducts(subClassIds, brandIds) {
     {
       name: 'Classic Polo Shirt',
       price: 199,
-      subClass: subClassIds['Men>Tops'],
+      division: divisionIds['Men>Tops'],
       brand: brandIds['Tommy Hilfiger'],
       stock: 80,
       variants: [
@@ -196,7 +196,7 @@ async function seedProducts(subClassIds, brandIds) {
       name: 'Crew Neck T-Shirt',
       price: 89,
       discountPrice: 49,
-      subClass: subClassIds['Men>Tops'],
+      division: divisionIds['Men>Tops'],
       brand: brandIds.Puma,
       stock: 100,
       colorFamily: 'Navy Blue',
@@ -205,7 +205,7 @@ async function seedProducts(subClassIds, brandIds) {
     {
       name: 'Summer Floral Dress',
       price: 159,
-      subClass: subClassIds['Women>Dresses'],
+      division: divisionIds['Women>Dresses'],
       brand: brandIds['Calvin Klein'],
       stock: 45,
       variants: [
@@ -218,7 +218,7 @@ async function seedProducts(subClassIds, brandIds) {
       name: "Women's Sneakers",
       price: 349,
       discountPrice: 279,
-      subClass: subClassIds['Women>Shoes'],
+      division: divisionIds['Women>Shoes'],
       brand: brandIds.Nike,
       stock: 50,
       variants: [
@@ -230,7 +230,7 @@ async function seedProducts(subClassIds, brandIds) {
     {
       name: 'Moisturizing Body Cream',
       price: 79,
-      subClass: subClassIds['Beauty>Bath & Body>Moisturizers'],
+      division: divisionIds['Beauty>Bath & Body>Moisturizers'],
       stock: 120,
       specifications: [
         { label: 'Skin type', value: 'All skin types' },
@@ -240,27 +240,27 @@ async function seedProducts(subClassIds, brandIds) {
     {
       name: 'Hair Accessories Set',
       price: 39,
-      subClass: subClassIds['Beauty>Bath & Body>Accessories'],
+      division: divisionIds['Beauty>Bath & Body>Accessories'],
       stock: 90,
     },
     {
       name: 'Matte Lipstick',
       price: 59,
       discountPrice: 39,
-      subClass: subClassIds['Beauty>Make Up>Lips'],
+      division: divisionIds['Beauty>Make Up>Lips'],
       stock: 150,
       colorFamily: 'Red',
     },
     {
       name: 'Eyeshadow Palette',
       price: 99,
-      subClass: subClassIds['Beauty>Make Up>Eyes'],
+      division: divisionIds['Beauty>Make Up>Eyes'],
       stock: 70,
     },
     {
       name: 'Leather Handbag',
       price: 599,
-      subClass: subClassIds.Women,
+      division: divisionIds.Women,
       brand: brandIds['Michael Kors'],
       stock: 25,
       specifications: [{ label: 'Material', value: 'Genuine leather' }],
@@ -268,7 +268,7 @@ async function seedProducts(subClassIds, brandIds) {
     {
       name: "Men's Pique Polo",
       price: 249,
-      subClass: subClassIds['Men>Tops'],
+      division: divisionIds['Men>Tops'],
       brand: brandIds.Lacoste,
       stock: 65,
       variants: [
@@ -279,15 +279,15 @@ async function seedProducts(subClassIds, brandIds) {
     {
       name: 'Track Pants',
       price: 159,
-      subClass: subClassIds.Sportswear,
+      division: divisionIds.Sportswear,
       brand: brandIds.Adidas,
       stock: 75,
     },
   ];
 
   for (const [i, p] of products.entries()) {
-    if (!p.subClass) {
-      console.log(`  ! skipped ${p.name} (missing sub class, dependency failed earlier)`);
+    if (!p.division) {
+      console.log(`  ! skipped ${p.name} (missing division, dependency failed earlier)`);
       continue;
     }
     const slug = `prod-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -306,7 +306,7 @@ async function seedProducts(subClassIds, brandIds) {
         sku: `SKU-${1000 + i}`,
         price: p.price,
         discountPrice: p.discountPrice,
-        subClass: p.subClass,
+        division: p.division,
         brand: p.brand,
         colorFamily: p.colorFamily,
         stock: p.stock,
@@ -337,9 +337,9 @@ async function seedCustomer() {
 async function main() {
   console.log(`Seeding ${API_URL} ...`);
   await login();
-  const subClassIds = await seedSubClasses();
+  const divisionIds = await seedDivisions();
   const brandIds = await seedBrands();
-  await seedProducts(subClassIds, brandIds);
+  await seedProducts(divisionIds, brandIds);
   await seedCustomer();
   console.log('\nDone.');
 }
